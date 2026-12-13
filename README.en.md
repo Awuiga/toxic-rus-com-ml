@@ -2,13 +2,23 @@
 
 [Русский](README.md) · **English**
 
-A PyTorch exercise in preparing Russian comments for toxicity classification. The current pipeline cleans and splits the dataset, builds a vocabulary and data loaders, then passes one batch through an embedding layer. Classifier training, quality metrics, and toxicity predictions remain future work.
+I built a PyTorch pipeline for preparing Russian comments for toxicity classification. I used `prepare_data.py` to clean and split the data and `train.py` to pass a single batch through an embedding layer. Classifier training, quality metrics and toxicity predictions remain future work.
 
-## Data pipeline
+## My experiment
 
 `prepare_data.py` reads a CSV with `comment` and `toxic` columns. Labels are 0 or 1. It drops empty rows and exact duplicates, lowercases the text, normalizes whitespace, and tokenizes words with a regular expression.
 
 Each class is split into approximately 80% train, 10% validation, and 10% test with seed 42. The train-only vocabulary has up to 20,000 tokens and requires a minimum frequency of 2. `<PAD>` has ID 0 and `<UNK>` has ID 1. Each sequence is truncated or padded to 64 tokens. Batch size is 32. The script saves the vocabulary locally to `data/vocab.json`.
+
+## Additional checks with Codex
+
+Awuiga wrote both Python files. Codex ran them on a local CSV and recorded the split sizes and tensor shapes.
+
+| Train | Validation | Test | Vocabulary | X shape | y shape |
+|---:|---:|---:|---:|---:|---:|
+| 11,323 | 1,414 | 1,418 | 20,000 | `[32, 64]` | `[32, 1]` |
+
+The split and vocabulary sizes depend on the input CSV. [Verification details](VERIFICATION.md)
 
 ## Run on Windows
 
@@ -16,7 +26,7 @@ Verified with Python 3.13.2.
 
 ```powershell
 git clone https://github.com/Awuiga/toxic-rus-com-ml.git
-cd toxic-rus-com-ml
+Set-Location toxic-rus-com-ml
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
